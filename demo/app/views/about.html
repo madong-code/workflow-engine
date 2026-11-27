@@ -72,7 +72,7 @@
       + '<div class="about-head">'
       + '<span class="logo">' + esc((pkg.name || '?').slice(0, 1).toUpperCase()) + '</span>'
       + '<div><div class="about-pkg-name">' + esc(pkg.name || '-') + '</div>'
-      + '<div class="muted" style="font-size:12px;">' + esc(pkg.version ? 'v' + pkg.version : '版本未固定（随仓库 tag）') + '</div></div>'
+      + '<div class="muted" style="font-size:12px;">' + esc(pkg.version ? (String(pkg.version).startsWith('v') ? pkg.version : 'v' + pkg.version) : '版本未固定（随仓库 tag）') + '</div></div>'
       + (pkg.license ? '<span class="badge gray" style="margin-left:auto;">' + esc(pkg.license) + '</span>' : '')
       + '</div>'
       + '<p class="about-desc">' + esc(pkg.description || '-') + '</p>'

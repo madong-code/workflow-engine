@@ -111,7 +111,7 @@ php -S 127.0.0.1:8100 -t . demo/public/index.php
 
 ## 📦 安装
 
-包已发布到 Packagist（当前 `v3.0.2`），在项目中直接通过 Composer 安装：
+包已发布到 Packagist（当前 `v3.0.3`），在项目中直接通过 Composer 安装：
 
 ```bash
 composer require madong/workflow:^3.0

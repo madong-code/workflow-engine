@@ -112,7 +112,7 @@ Database connection is configured via `demo/config/.env` (template: `.env.exampl
 
 ## 📦 Installation
 
-The package is published on Packagist (currently `v3.0.2`). Install it directly with Composer:
+The package is published on Packagist (currently `v3.0.3`). Install it directly with Composer:
 
 ```bash
 composer require madong/workflow:^3.0
