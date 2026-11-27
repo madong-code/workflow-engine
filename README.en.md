@@ -42,7 +42,7 @@
 | Project | Relationship to this repository |
 |---------|---------------------------------|
 | madong 极速后台开发框架 | Main project (Webman admin backend); its closed-source workflow plugin is built on this engine (see below) |
-| visual-flow designer | Open source (Vue 3 + Vite + LogicFlow), DingTalk-style designer + canvas mode, exports `ingenious:*` JSON; this repo's demo ships a static designer site and an iframe/postMessage protocol |
+| visual-flow designer | Open source (Vue 3 + Vite + LogicFlow), DingTalk-style designer + canvas mode, exports `ingenious:*` JSON; this repo's demo mounts the component directly (no iframe), with a standalone page kept for external embedding |
 | workflow-engine | The engine core `madong/workflow`, usable by any PHP application |
 
 **Repository URLs**
@@ -74,7 +74,7 @@ The designer source is open for standalone integration and customization; its re
 - **Canvas mode**: a drag-and-drop flow canvas powered by LogicFlow.
 - Both modes share one component entry point via `mode="canvas" | "dingtalk"`, and the exported `ingenious:*` JSON can be parsed directly by this engine.
 
-This repo's demo ships a static designer site ([demo/public/assets/ui/index.html](demo/public/assets/ui/index.html)) and an iframe/postMessage embedding protocol; see [demo/README.md](demo/README.md).
+This repo's demo mounts the visual-flow component directly via `wf-designer.js` (no iframe); a standalone page ([demo/public/assets/ui/index.html](demo/public/assets/ui/index.html)) is still available for external iframe embedding. See [demo/README.md](demo/README.md).
 
 ## ✨ Features
 
@@ -93,7 +93,7 @@ This repo's demo ships a static designer site ([demo/public/assets/ui/index.html
 
 **Live demo**: <https://v3.demo-flow.madong.tech/> (no local deployment needed).
 
-The `demo/` directory provides a ready-to-run **complete process-center example**: PDO + raw SQL storage, plain PHP REST API, and the visual-flow designer embedded via iframe (canvas / DingTalk modes). The layout follows the jeeflow demo (top bar + left menu + right detail drawer). It covers the workspace, starting requests, to-do / done / CC, process definitions and design, approval delegation, and process monitoring, with 5 seed processes (leave request / travel expense / countersign / parallel fork-join / custom node).
+The `demo/` directory provides a ready-to-run **complete process-center example**: PDO + raw SQL storage, plain PHP REST API, and the visual-flow designer mounted directly into the page (canvas / DingTalk modes, no iframe). The layout follows the jeeflow demo (top bar + left menu + right detail drawer). It covers the workspace, starting requests, to-do / done / CC, process definitions and design, approval delegation, and process monitoring, with 5 seed processes (leave request / travel expense / countersign / parallel fork-join / custom node).
 
 **How to run** (request-scoped execution, no long-running process required):
 

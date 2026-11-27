@@ -1,6 +1,6 @@
 # madong/workflow demo
 
-`madong/workflow` 引擎的可运行示例：**PDO + 原生 SQL** 存储层 + **原生 PHP** REST API + **iframe 嵌 visual-flow 设计器**，零构建链依赖（不引入任何 ORM / Web 框架 / 前端构建工具；UI 层本地化引入 Bootstrap 5.3 CSS/JS 作美化基建，主题变量由 common.css 对齐 jeeflow 视觉）。
+`madong/workflow` 引擎的可运行示例：**PDO + 原生 SQL** 存储层 + **原生 PHP** REST API + **组件直挂 visual-flow 设计器（无 iframe）**，零构建链依赖（不引入任何 ORM / Web 框架 / 前端构建工具；UI 层本地化引入 Bootstrap 5.3 CSS/JS 作美化基建，主题变量由 common.css 对齐 jeeflow 视觉）。
 
 组织方式对标 `packages/stepcore/demo/`（app/{controller,service,engine,model,views} + public 分层，后端模版一体应用），页面布局与交互对标 [jeeflow 演示](https://jeeflow-demo.mldong.com/)（顶栏 + 左侧菜单 + 单页内容区、右侧抽屉详情、顶部居中 message 提示，用户头像下拉切换）。
 
@@ -19,7 +19,7 @@
 | 我的委托 | 委托管理：我委托的（启停/删除）/ 委托给我的；生效委托使受托人可见并代办委托人待办（act_as） |
 | 流程监控 | 实例/任务状态统计 + 运行中实例列表；详情抽屉 |
 
-详情抽屉（`detail-drawer.js`）三页签：**详情**（实例元信息 + 申请信息字段网格 + 抄送按钮）、**流程图**（viewer 高亮 + 钉钉/画布模式切换，首次切到该页签才重建 iframe）、**审批记录**（任务轨迹时间线）；列表页统一调 `DetailDrawer.openInstance(id)`。
+详情抽屉（`detail-drawer.js`）三页签：**详情**（实例元信息 + 申请信息字段网格 + 抄送按钮）、**流程图**（viewer 高亮 + 钉钉/画布模式切换，首次切到该页签才挂载组件）、**审批记录**（任务轨迹时间线）；列表页统一调 `DetailDrawer.openInstance(id)`。
 
 所有列表页均带搜索过滤与前端分页（公共分页条 `App.mountPager`，页码切换 + 每页条数）。
 
@@ -166,7 +166,8 @@ packages/workflow/
     │   │   ├── form-templates.js # 发起表单模板共享（launch 发起表单 + 详情抽屉申请信息展示）
     │   │   ├── detail-drawer.js  # 实例详情共享右侧抽屉（Tabs 详情/流程图/审批记录 + 抄送 + viewer 高亮 + 模式切换）
     │   │   ├── vendor/bootstrap/ # Bootstrap 5.3 本地化（min.css + bundle.min.js，零联网）
-    │   │   └── ui/               # 设计器静态站点（原包根 ui/ 迁入；零联网，可被任意宿主 iframe 嵌入）
+    │   │   ├── wf-designer.js    # 组件直挂工具（按需加载 UMD，宿主内无 iframe）
+│   │   └── ui/               # 独立设计器静态站点（零联网，可供外部宿主 iframe 嵌入）
     │   │       ├── index.html    # window.vue 桥接 + postMessage 协议
     │   │       └── vendor/
     │   │           ├── vue.global.prod.js        # Vue 3 全局构建
@@ -194,7 +195,7 @@ packages/workflow/
 | `done.html` | 我的已办 | 已办表格（提交类型 / 意见 / 办理时间 / 状态徽标，含受托代办）+ 搜索 + 分页；详情抽屉 |
 | `cc.html` | 我的抄送 | 被抄送实例表格 + 搜索 + 分页；详情抽屉 |
 | `definitions.html` | 流程定义 | 定义表格（状态/版本徽标）+ 搜索 + 分页；新建弹窗 / 设计跳转 / 发布 / 预览 / 删除 |
-| `designer.html` | 流程设计 | 定义列表（新建 / 发布 / 徽标）+ 设计器 iframe（画布 / 钉钉双模式）；`flow.ready` → 载入定义、`flow.save` → PUT 持久化；预览弹共享详情抽屉；读取 `wf_designer_pending` 自动选中 |
+| `designer.html` | 流程设计 | 定义列表（新建 / 发布 / 徽标）+ `WfDesignerKit` 组件直挂（画布 / 钉钉双模式）；`flow.save` → PUT 持久化；预览弹共享详情抽屉；读取 `wf_designer_pending` 自动选中 |
 | `delegate.html` | 我的委托 | 双表（我委托的 / 委托给我的）+ 新建委托弹窗（受托人 + 限定流程）；启停 / 删除；生效委托改变待办可见性 |
 | `monitor.html` | 流程监控 | 实例 / 任务状态统计卡 + 运行中实例表格（分页）；详情抽屉 |
 
@@ -226,26 +227,36 @@ packages/workflow/
 | GET | `/api/monitor/overview` | 实例/任务状态统计 + 运行中实例 |
 | GET | `/api/workspace/overview?operator=` | 工作台：个人卡 + 全局览（总数/进行中/已完成/今日/平均时长/驳回率/积压/逾期）+ 近 7 天趋势 + 流程 Top 5 + 状态分布 + 最近待办 |
 
-## 设计器嵌入协议（iframe + postMessage）
+## 设计器接入：组件直挂（无 iframe）
 
-设计器站点 `demo/public/assets/ui/index.html`（通过 `/assets/ui/index.html` 访问）可被任意 origin 的宿主 iframe 远程嵌入。URL 参数：
+demo 宿主不再用 iframe 加载设计器。`layout.html` 引入 `demo/public/assets/ui/wf-designer.js`，它按需加载本地 `vendor/` 资源并把 `<visual-flow>` 直接挂载到宿主 DOM；节点属性面板 `vendor/wf-flow-node-panel.js` 来自 webman-wf 插件（已改接 demo 的 `/api/defines`、`/api/users`）。
 
-| 参数 | 说明 |
-|------|------|
-| `mode` | `canvas`（LogicFlow 画布，默认）或 `dingtalk`（钉钉风格树形） |
-| `viewer` | `1` = 查看模式（隐藏拖拽面板，用于预览/高亮回放） |
-| `targetOrigin` | 覆盖 postMessage 目标 origin（默认 `*`），亦可用 `window.DESIGNER_TARGET_ORIGIN` |
+```js
+const bridge = WfDesignerKit.create(el, {
+  mode: 'dingtalk',           // canvas | dingtalk
+  viewer: false,
+  graph: {},                  // FDConfigData
+  highLight: {},
+  interactive: true,          // false = 查看模式，不弹节点面板
+  onSave: function (data) { /* PUT /api/defines/{id} */ }
+});
+bridge.setGraph(data); bridge.setMode('canvas'); bridge.setHighlight(h); bridge.destroy();
+```
 
-消息协议（对齐 stepcore demo）：
+设计页和详情抽屉的流程图页签共用这套组件；切换模式、切换实例只更新桥接状态，不再重建 iframe。
+
+### 独立静态页（供外部 iframe 嵌入）
+
+`demo/public/assets/ui/index.html` 仍保留，供任意 origin 的宿主 iframe 远程嵌入。URL 参数：`mode`、`viewer`、`load`（`encodeURIComponent(JSON)` 初始图数据）、`highlight`、`targetOrigin`。消息协议：
 
 ```
 iframe → 宿主
-  {type: 'flow.ready'}                        # 设计器就绪（宿主收到后才能 flow.load）
+  {type: 'flow.ready'}                        # 设计器就绪
   {type: 'flow.save', data: <FDConfigData>}   # 画布控制面板"保存"按钮
 
 宿主 → iframe
   {type: 'flow.load', data: <FDConfigData>, mode?, viewer?, highLight?}
-  {type: 'flow.highlight', data: <FDHighLightType>}   # {history_node_names, active_node_names, ...}
+  {type: 'flow.highlight', data: <FDHighLightType>}
 ```
 
 > 接入要点：`window.vue = window.Vue` 必须在 `visual-flow.umd.cjs` **之前**执行（UMD 工厂签名 `factory(global2.FlowDesigner = {}, global2.vue)`）；插件注册用 `app.use(window.FlowDesigner.default)`（UMD 导出为命名空间对象，Vue 插件在 `default` 上）。

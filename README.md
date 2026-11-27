@@ -42,7 +42,7 @@
 | 项目 | 与本仓库的关系 |
 |------|----------------|
 | madong 极速后台开发框架 | 主项目（Webman 后台）；闭源工作流插件基于本引擎构建（见下节） |
-| visual-flow 设计器 | 开放源码（Vue 3 + Vite + LogicFlow），钉钉设计器 / 画布双模式，导出 `ingenious:*` JSON；本仓库 demo 内置静态站点与 iframe/postMessage 协议 |
+| visual-flow 设计器 | 开放源码（Vue 3 + Vite + LogicFlow），钉钉设计器 / 画布双模式，导出 `ingenious:*` JSON；本仓库 demo 采用组件直挂（无 iframe），另保留独立静态页供外部嵌入 |
 | workflow-engine | 引擎核心 `madong/workflow`，任何 PHP 应用均可引用 |
 
 **仓库地址**
@@ -74,7 +74,7 @@
 - **画布模式**：基于 LogicFlow 的拖拽式流程画布。
 - 同一组件入口通过 `mode="canvas" | "dingtalk"` 切换，导出的 `ingenious:*` JSON 可直接交给本引擎解析。
 
-本仓库 demo 已内置设计器静态站点（[demo/public/assets/ui/index.html](demo/public/assets/ui/index.html)）与 iframe/postMessage 嵌入协议，详见 [demo/README.md](demo/README.md)。
+本仓库 demo 通过 `wf-designer.js` 直接挂载 visual-flow 组件（无 iframe）；独立静态页（[demo/public/assets/ui/index.html](demo/public/assets/ui/index.html)）仍可供外部 iframe 嵌入，详见 [demo/README.md](demo/README.md)。
 
 ## ✨ 特性
 
@@ -93,7 +93,7 @@
 
 **在线演示**：<https://v3.demo-flow.madong.tech/>（无需本地部署）。
 
-`demo/` 目录提供一个开箱即跑的**流程中心完整示例**：PDO + 原生 SQL 存储层、原生 PHP REST API、iframe 嵌 visual-flow 设计器（画布/钉钉双模式），页面布局对标 jeeflow 演示（顶栏 + 左侧菜单 + 右侧详情抽屉）。覆盖工作台、发起申请、待办/已办/抄送、流程定义与设计、审批委托、流程监控等完整场景，内置 5 条种子流程（请假 / 差旅报销 / 会签 / 并行分支 / 自定义节点）。
+`demo/` 目录提供一个开箱即跑的**流程中心完整示例**：PDO + 原生 SQL 存储层、原生 PHP REST API、组件直挂 visual-flow 设计器（画布/钉钉双模式，无 iframe），页面布局对标 jeeflow 演示（顶栏 + 左侧菜单 + 右侧详情抽屉）。覆盖工作台、发起申请、待办/已办/抄送、流程定义与设计、审批委托、流程监控等完整场景，内置 5 条种子流程（请假 / 差旅报销 / 会签 / 并行分支 / 自定义节点）。
 
 **运行方式**（均为请求级执行，无常驻进程依赖）：
 
