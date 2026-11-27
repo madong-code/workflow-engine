@@ -5,9 +5,9 @@
  *   详情     = 实例元信息 + 申请信息（表单字段展示）+ 抄送按钮
  *   流程图   = visual-flow viewer（已走/当前节点高亮）+ 钉钉/画布模式切换
  *   审批记录 = 任务轨迹时间线
- * 流程图 tab 首次激活时才重建 viewer iframe（容器可见，避免画布宽度为 0）。
+ * 流程图 tab 首次激活时才挂载 viewer 组件（容器可见，避免画布宽度为 0）。
  * 使用方：designer 预览 / todo / done / mine / monitor / cc 详情。
- * postMessage 协议不变（flow.ready / flow.load）。
+ * visual-flow 组件直挂（无 iframe），对齐 webman-wf 的 wf-flow-designer-boot 模式。
  */
 window.DetailDrawer = (function () {
   'use strict';
@@ -19,8 +19,8 @@ window.DetailDrawer = (function () {
     { key: 'canvas', label: '画布模式' },
   ];
 
-  let viewerFrame = null;
-  let viewerReady = false;
+  let viewerMount = null;
+  let viewerBridge = null;
   let viewerPayload = null;
   let viewerStarted = false;   // 流程图 tab 首次激活标记
   let mode = localStorage.getItem('wf_viewer_mode') === 'canvas' ? 'canvas' : 'dingtalk';
@@ -56,7 +56,7 @@ window.DetailDrawer = (function () {
       + '</div>'
       + '<div class="dpanel" data-panel="flow">'
       + '<div class="flow-toolbar"><div class="mode-switch" id="drawerModeSwitch"></div></div>'
-      + '<div class="flow-box"><iframe id="drawerViewerFrame" src=""></iframe></div>'
+      + '<div class="flow-box"><div id="drawerViewerMount" style="width:100%;height:100%;"></div></div>'
       + '</div>'
       + '<div class="dpanel" data-panel="record"><ul class="timeline" id="drawerTimeline"></ul></div>'
       + '</div>'
@@ -72,7 +72,7 @@ window.DetailDrawer = (function () {
     document.body.appendChild(wrap.firstElementChild);
     document.body.appendChild(wrap.lastElementChild);
 
-    viewerFrame = document.getElementById('drawerViewerFrame');
+    viewerMount = document.getElementById('drawerViewerMount');
 
     document.getElementById('drawerClose').addEventListener('click', close);
     document.getElementById('detailDrawerMask').addEventListener('click', (e) => {
@@ -97,7 +97,7 @@ window.DetailDrawer = (function () {
       mode = btn.dataset.mode;
       localStorage.setItem('wf_viewer_mode', mode);
       renderModeSwitch();
-      rebuildViewer();   // 切换模式 → 按 mode 参数重建 viewer iframe
+      rebuildViewer();   // 切换模式 → 更新 viewer 组件
     });
 
     // 抄送弹窗
@@ -115,15 +115,6 @@ window.DetailDrawer = (function () {
     });
     document.getElementById('ccSubmit').addEventListener('click', submitCc);
 
-    // viewer iframe 就绪后推送高亮数据
-    window.addEventListener('message', (e) => {
-      const msg = e.data;
-      if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'flow.ready' && viewerFrame && e.source === viewerFrame.contentWindow) {
-        viewerReady = true;
-        if (viewerPayload) pushToViewer(viewerPayload);
-      }
-    });
   }
 
   function closeCc() {
@@ -152,18 +143,34 @@ window.DetailDrawer = (function () {
     ).join('');
   }
 
-  /** 按 mode 参数重建 viewer iframe（组件完全重置，确保高亮与模式干净生效） */
+  /** 挂载/更新 viewer 组件（组件直挂，无 iframe） */
   function rebuildViewer() {
-    if (!viewerFrame) return;
+    if (!viewerMount) return;
     viewerStarted = true;
-    viewerReady = false;
-    viewerFrame.src = '/assets/ui/index.html?viewer=1&mode=' + mode + '&t=' + Date.now();
+    const data = viewerPayload && viewerPayload.data ? viewerPayload.data : {};
+    const highLight = viewerPayload && viewerPayload.highLight ? viewerPayload.highLight : {};
+    if (!viewerBridge) {
+      viewerBridge = window.WfDesignerKit.create(viewerMount, {
+        mode: mode,
+        viewer: true,
+        interactive: false,
+        graph: data,
+        highLight: highLight,
+        onReady: function (bridge) {
+          bridge.setMode(mode);
+          bridge.setGraph(data);
+          bridge.setHighlight(highLight);
+        },
+      });
+    } else {
+      viewerBridge.setGraph(data);
+      viewerBridge.setMode(mode);
+      viewerBridge.setHighlight(highLight);
+    }
   }
 
-  function pushToViewer(payload) {
-    if (viewerFrame && viewerFrame.contentWindow) {
-      viewerFrame.contentWindow.postMessage(Object.assign({ type: 'flow.load', mode }, payload), '*');
-    }
+  function pushHighlight(highLight) {
+    if (viewerBridge) viewerBridge.setHighlight(highLight);
   }
 
   /** 详情页签：实例元信息 + 申请信息（表单字段网格）+ 抄送动作 */
@@ -233,7 +240,7 @@ window.DetailDrawer = (function () {
 
     // 流程图内容：预览直接携带 content，实例详情按 defineId 拉取。
     // 先取数据再亮抽屉：mask.show 之后不再有 await，避免「抽屉已开 → 用户切到流程图页签
-    // 触发 rebuildViewer，open 恢复执行又 rebuildViewer」的 iframe 双重加载竞争。
+    // 触发 rebuildViewer，open 恢复执行又 rebuildViewer」造成重复挂载。
     viewerPayload = null;
     const content = opts.content !== undefined
       ? opts.content
@@ -250,13 +257,13 @@ window.DetailDrawer = (function () {
 
     document.getElementById('detailDrawerMask').classList.add('show');
 
-    // 重置到详情页签（iframe 若已启动则保留，避免重复加载）
+    // 重置到详情页签（viewer 组件若已挂载则复用，避免重复加载）
     const firstTab = document.querySelector('#drawerTabs .dtab[data-tab="form"]');
     if (firstTab && !firstTab.classList.contains('active')) firstTab.click();
     renderFormTab(opts);
     renderRecordTab(opts);
+    // 图数据/高亮由桥接方法更新；已挂载时重建内容即可
     if (viewerStarted) rebuildViewer();
-    if (viewerReady) pushToViewer(viewerPayload);
   }
 
   /**
@@ -282,8 +289,11 @@ window.DetailDrawer = (function () {
   function close() {
     const mask = document.getElementById('detailDrawerMask');
     if (mask) mask.classList.remove('show');
-    if (viewerFrame) viewerFrame.src = 'about:blank';
-    viewerReady = false;
+    if (viewerBridge) {
+      viewerBridge.destroy();
+      viewerBridge = null;
+    }
+    if (viewerMount) viewerMount.innerHTML = '';
     viewerPayload = null;
     viewerStarted = false;
     ccInstance = null;

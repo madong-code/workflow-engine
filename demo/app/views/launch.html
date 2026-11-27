@@ -1,4 +1,4 @@
-<!-- 发起申请：已发布定义卡片 → 点击右侧滑入发起抽屉（固定双页签：表单 / 流程图）；字段模板见 public/assets/form-templates.js -->
+<!-- 发起申请：已发布定义卡片 → 点击右侧滑入发起抽屉（固定双页签：表单 / 流程图）；流程图组件直挂，无 iframe -->
 <section class="page" data-page="launch">
   <div class="toolbar">
     <h2>发起申请</h2>
@@ -8,7 +8,6 @@
   </div>
   <div class="cards" id="launchCards"></div>
 
-  <!-- 发起抽屉：表单页签填写发起，流程图页签预览流程模板（首开才建 iframe，避免画布宽度 0） -->
   <div class="drawer-mask" id="launchMask">
     <aside class="drawer" style="width:min(900px,92vw);">
       <div class="drawer-head">
@@ -23,7 +22,7 @@
         <div class="dpanel active" data-panel="form" id="launchBody"></div>
         <div class="dpanel" data-panel="flow">
           <div class="flow-toolbar"><div class="mode-switch" id="launchModeSwitch"></div></div>
-          <div class="flow-box"><iframe id="launchViewerFrame" src=""></iframe></div>
+          <div class="flow-box"><div id="launchViewerMount" style="width:100%;height:100%;"></div></div>
         </div>
       </div>
       <div class="drawer-foot">
@@ -43,8 +42,8 @@
   ];
   const S = {
     launchDefine: null,
-    viewerFrame: null,
-    viewerReady: false,
+    viewerMount: null,
+    viewerBridge: null,
     viewerStarted: false,  // 流程图页签首次激活标记
     viewerPayload: null,   // { data: content_json, viewer: true, highLight: {} }
     mode: localStorage.getItem('wf_viewer_mode') === 'canvas' ? 'canvas' : 'dingtalk',
@@ -67,7 +66,15 @@
     ).join('') || '<div class="empty">暂无已发布流程</div>';
   }
 
-  /** 切换页签；流程图首次激活时才启动 viewer（容器可见后重建，避免画布宽 0） */
+  function viewerData() {
+    return S.viewerPayload && S.viewerPayload.data ? S.viewerPayload.data : {};
+  }
+
+  function viewerHighlight() {
+    return S.viewerPayload && S.viewerPayload.highLight ? S.viewerPayload.highLight : {};
+  }
+
+  /** 切换页签；流程图首次激活时才挂载组件（容器可见后再挂载，避免画布宽 0） */
   function switchTab(tab) {
     document.querySelectorAll('#launchTabs .dtab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('#launchMask .dpanel').forEach((p) => p.classList.toggle('active', p.dataset.panel === tab));
@@ -84,17 +91,27 @@
     ).join('');
   }
 
-  /** 按 mode 参数重建 viewer iframe（组件完全重置，确保模式干净生效） */
+  /** 挂载/更新 viewer 组件（组件直挂，无 iframe） */
   function rebuildViewer() {
-    if (!S.viewerFrame) return;
+    if (!S.viewerMount) return;
     S.viewerStarted = true;
-    S.viewerReady = false;
-    S.viewerFrame.src = '/assets/ui/index.html?viewer=1&mode=' + S.mode + '&t=' + Date.now();
-  }
-
-  function pushToViewer() {
-    if (S.viewerFrame && S.viewerFrame.contentWindow && S.viewerPayload) {
-      S.viewerFrame.contentWindow.postMessage(Object.assign({ type: 'flow.load', mode: S.mode }, S.viewerPayload), '*');
+    if (!S.viewerBridge) {
+      S.viewerBridge = window.WfDesignerKit.create(S.viewerMount, {
+        mode: S.mode,
+        viewer: true,
+        interactive: false,
+        graph: viewerData(),
+        highLight: viewerHighlight(),
+        onReady: function (bridge) {
+          bridge.setMode(S.mode);
+          bridge.setGraph(viewerData());
+          bridge.setHighlight(viewerHighlight());
+        },
+      });
+    } else {
+      S.viewerBridge.setGraph(viewerData());
+      S.viewerBridge.setMode(S.mode);
+      S.viewerBridge.setHighlight(viewerHighlight());
     }
   }
 
@@ -129,9 +146,7 @@
     document.getElementById('launchMask').classList.add('show');
     resetToFormTab();
 
-    // 先取流程模板数据再亮抽屉后填充：避免「抽屉已开 → 用户切到流程图页签触发 rebuildViewer，
-    // 数据请求恢复执行又 rebuildViewer」的 iframe 双重加载竞争（与 DetailDrawer 同口径）
-    S.viewerReady = false;
+    // 先取流程模板数据再填充组件，避免重复挂载竞争
     S.viewerPayload = null;
     try {
       const d = await A.api('/defines/' + define.id);
@@ -140,14 +155,16 @@
       S.viewerPayload = null;
     }
     if (S.viewerStarted) rebuildViewer();
-    else if (S.viewerReady) pushToViewer();
   }
 
   function closeLaunch() {
     document.getElementById('launchMask').classList.remove('show');
     S.launchDefine = null;
-    if (S.viewerFrame) S.viewerFrame.src = 'about:blank';
-    S.viewerReady = false;
+    if (S.viewerBridge) {
+      S.viewerBridge.destroy();
+      S.viewerBridge = null;
+    }
+    if (S.viewerMount) S.viewerMount.innerHTML = '';
     S.viewerStarted = false;
     S.viewerPayload = null;
   }
@@ -189,7 +206,7 @@
       }).catch((err) => A.message(err.message, 'error'));
     });
 
-    S.viewerFrame = document.getElementById('launchViewerFrame');
+    S.viewerMount = document.getElementById('launchViewerMount');
     renderModeSwitch();
 
     document.getElementById('launchTabs').addEventListener('click', (e) => {
@@ -204,17 +221,7 @@
       S.mode = btn.dataset.mode;
       localStorage.setItem('wf_viewer_mode', S.mode);
       renderModeSwitch();
-      rebuildViewer();
-    });
-
-    // viewer iframe 就绪后推送流程模板数据
-    window.addEventListener('message', (e) => {
-      const msg = e.data;
-      if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'flow.ready' && S.viewerFrame && e.source === S.viewerFrame.contentWindow) {
-        S.viewerReady = true;
-        if (S.viewerPayload) pushToViewer();
-      }
+      if (S.viewerStarted) rebuildViewer();
     });
 
     document.getElementById('launchClose').addEventListener('click', closeLaunch);

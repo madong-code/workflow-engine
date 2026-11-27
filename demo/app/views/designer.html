@@ -1,4 +1,4 @@
-<!-- 流程设计：定义列表 + visual-flow 设计器 iframe（postMessage：flow.ready / flow.load / flow.save） -->
+<!-- 流程设计：定义列表 + visual-flow 组件直挂（无 iframe，对齐 webman-wf wf-flow-designer-boot 模式） -->
 <section class="page" data-page="designer">
   <div class="split">
     <div class="left">
@@ -13,8 +13,8 @@
         <strong id="designerTitle" class="muted">未选中定义</strong>
         <div class="spacer"></div>
         <select id="designerMode">
+          <option value="dingtalk" selected>钉钉模式</option>
           <option value="canvas">画布模式</option>
-          <option value="dingtalk">钉钉模式</option>
         </select>
         <button class="btn" id="btnDesignSave" disabled>保存设计</button>
         <button class="btn ok" id="btnPublish" disabled>发布</button>
@@ -23,7 +23,7 @@
       <div id="designerHolder" style="flex:1 1 auto;min-height:0;display:flex;">
         <div class="designer-tip" style="flex:1;">← 从左侧选择一条流程定义开始设计</div>
       </div>
-      <iframe id="designerFrame" class="designer-frame" style="display:none;" src=""></iframe>
+      <div id="designerMount" style="flex:1 1 auto;min-height:0;display:none;width:100%;height:100%;"></div>
     </div>
   </div>
 </section>
@@ -31,8 +31,8 @@
 (function () {
   'use strict';
   const A = window.App;
-  const S = { defines: [], activeDefine: null, mode: 'canvas' };
-  let designerFrame, designerHolder, inited = false;
+  const S = { defines: [], activeDefine: null, mode: 'dingtalk', content: {}, bridge: null };
+  let designerMount, designerHolder, inited = false;
 
   async function loadDefines() {
     S.defines = await A.api('/defines');
@@ -48,31 +48,64 @@
     }).join('') || '<li class="muted">暂无定义</li>';
   }
 
+  async function persistGraph(data) {
+    if (!S.activeDefine) return;
+    try {
+      await A.api('/defines/' + S.activeDefine.id, { method: 'PUT', body: { content: data } });
+      S.content = data;
+      A.message('流程图已保存：' + S.activeDefine.name, 'success');
+    } catch (err) {
+      A.message('保存失败：' + err.message, 'error');
+    }
+  }
+
+  function ensureBridge() {
+    if (S.bridge) return S.bridge;
+    S.bridge = window.WfDesignerKit.create(designerMount, {
+      mode: S.mode,
+      graph: S.content,
+      interactive: true,
+      onSave: persistGraph,
+    });
+    return S.bridge;
+  }
+
   async function openDesigner() {
+    if (!S.activeDefine) return;
+    try {
+      const detail = await A.api('/defines/' + S.activeDefine.id);
+      S.content = detail.content_json || {};
+    } catch (err) {
+      S.content = {};
+      A.message('定义载入失败：' + err.message, 'error');
+    }
     designerHolder.style.display = 'none';
-    designerFrame.style.display = '';
-    // 模式切换需重建 iframe（组件 key 变化）
-    designerFrame.src = '/assets/ui/index.html?mode=' + S.mode + '&t=' + Date.now();
+    designerMount.style.display = '';
+    const bridge = ensureBridge();
+    bridge.setGraph(S.content);
+    bridge.setMode(S.mode);
   }
 
   async function selectDefine(define) {
     S.activeDefine = define;
+    S.content = {};
     document.getElementById('designerTitle').textContent = define ? (define.display_name || define.name) : '未选中定义';
     ['btnDesignSave', 'btnPublish', 'btnDesignPreview'].forEach((id) => {
       document.getElementById(id).disabled = !define;
     });
     await loadDefines();
-    if (define) await openDesigner();
-  }
-
-  function pushToDesigner(payload) {
-    designerFrame.contentWindow.postMessage(Object.assign({ type: 'flow.load' }, payload), '*');
+    if (define) {
+      await openDesigner();
+    } else {
+      designerMount.style.display = 'none';
+      designerHolder.style.display = '';
+    }
   }
 
   function init() {
     if (inited) return;
     inited = true;
-    designerFrame = document.getElementById('designerFrame');
+    designerMount = document.getElementById('designerMount');
     designerHolder = document.getElementById('designerHolder');
 
     document.getElementById('defineList').addEventListener('click', (e) => {
@@ -100,7 +133,7 @@
 
     document.getElementById('designerMode').addEventListener('change', (e) => {
       S.mode = e.target.value;
-      if (S.activeDefine) openDesigner();
+      if (S.bridge) S.bridge.setMode(S.mode);
     });
 
     document.getElementById('btnPublish').addEventListener('click', async () => {
@@ -124,37 +157,9 @@
         title: '预览：' + (S.activeDefine.display_name || S.activeDefine.name),
         instance: null,
         tasks: [],
-        defineId: S.activeDefine.id,
+        content: S.content,
         highLight: {},
       });
-    });
-
-    // iframe 消息：设计器就绪 → 载入定义；控制面板保存 → PUT 持久化
-    window.addEventListener('message', async (e) => {
-      const msg = e.data;
-      if (!msg || typeof msg !== 'object') return;
-
-      if (msg.type === 'flow.ready' && e.source === designerFrame.contentWindow) {
-        if (S.activeDefine) {
-          try {
-            const detail = await A.api('/defines/' + S.activeDefine.id);
-            pushToDesigner({ data: detail.content_json || {} });
-          } catch (err) {
-            A.message('定义载入失败：' + err.message, 'error');
-          }
-        }
-        return;
-      }
-
-      if (msg.type === 'flow.save' && e.source === designerFrame.contentWindow) {
-        if (!S.activeDefine) return;
-        try {
-          await A.api('/defines/' + S.activeDefine.id, { method: 'PUT', body: { content: msg.data } });
-          A.message('流程图已保存：' + S.activeDefine.name, 'success');
-        } catch (err) {
-          A.message('保存失败：' + err.message, 'error');
-        }
-      }
     });
   }
 

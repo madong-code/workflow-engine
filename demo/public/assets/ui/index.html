@@ -1,27 +1,30 @@
 <!DOCTYPE html>
 <!--
-  workflow demo · 流程设计器静态站点（可被任意宿主 iframe 远程嵌入）
+  madong/workflow demo · 流程设计器静态站点（对齐 webman-wf 插件的 flow-designer 模式）
 
   依赖（vendor/ 内本地文件，零联网）：
     - vue.global.prod.js      Vue 3 全局构建
-    - visual-flow.umd.cjs     visual-flow UMD 产物（LogicFlow 已打包内置，仅 external vue）
+    - visual-flow.umd.cjs     由 visual-flow 源码构建的 UMD 产物（LogicFlow 已内置，仅 external vue）
     - style.css               visual-flow 样式（含主题变量）
+    - wf-flow-node-panel.js   webman-wf 插件的节点属性面板（选择器模式）
 
   UMD 工厂签名 factory(global2.FlowDesigner = {}, global2.vue)，
   Vue 官方全局构建挂 window.Vue，故需 window.vue = window.Vue 桥接。
 
   URL 参数：
-    - mode         画布模式 canvas | dingtalk（默认 canvas）
-    - viewer       1 = 查看模式（预览/高亮，隐藏拖拽面板）
-    - targetOrigin 覆盖 postMessage 目标 origin（默认 '*'）
+    - mode          画布模式 canvas | dingtalk（默认 canvas）
+    - viewer        1 = 查看模式（隐藏拖拽面板）
+    - load          encodeURIComponent(JSON) 初始图数据（挂载时注入，首帧即渲染）
+    - highlight     encodeURIComponent(JSON) 初始高亮数据
+    - targetOrigin  覆盖 postMessage 目标 origin（默认 '*'）
 
   postMessage 协议（iframe → parent）：
-    - {type: 'flow.ready'}                          设计器就绪（宿主收到后才能 flow.load）
+    - {type: 'flow.ready'}                          设计器就绪
     - {type: 'flow.save', data: <FDConfigData>}     控制面板保存按钮触发
 
   postMessage 协议（parent → iframe）：
-    - {type: 'flow.load', data: <FDConfigData>, mode?, viewer?, highLight?}   载入流程图
-    - {type: 'flow.highlight', data: <FDHighLightType>}                       更新高亮
+    - {type: 'flow.load', data: <FDConfigData>, mode?, viewer?, highLight?}
+    - {type: 'flow.highlight', data: <FDHighLightType>}
 -->
 <html lang="zh-CN">
 <head>
@@ -47,6 +50,7 @@
 </head>
 <body>
   <div id="app">
+    <!-- DOM 内模板禁止自闭合写法，否则后续兄弟标签会被解析为子节点 -->
     <visual-flow
       :key="`${viewer}-${mode}`"
       :value="graphData"
@@ -54,79 +58,138 @@
       :viewer="viewer"
       :high-light="highLight"
       :init-dnd-panel="!viewer"
+      :node-click="onNodeClick"
+      :edge-click="onEdgeClick"
       @on-init="onInit"
       @on-save="onSave"
-    />
+      @node-click="onNodeClick"
+      @edge-click="onEdgeClick"
+    ></visual-flow>
+    <wf-node-panel
+      :visible="panelVisible"
+      :node="panelNode"
+      :lf="panelLf"
+      @confirm="onPanelConfirm"
+      @update:visible="panelVisible = $event"
+    ></wf-node-panel>
   </div>
 
   <script src="./vendor/vue.global.prod.js"></script>
-  <!-- UMD external 桥接必须在 visual-flow 求值之前执行（工厂签名 factory(global2.FlowDesigner = {}, global2.vue)） -->
+  <!-- UMD external 桥接必须在 visual-flow 求值之前执行 -->
   <script>window.vue = window.Vue;</script>
   <script src="./vendor/visual-flow.umd.cjs"></script>
+  <script src="./vendor/wf-flow-node-panel.js"></script>
   <script>
+    (function () {
+      'use strict';
 
-    const params = new URLSearchParams(window.location.search);
-    const TARGET_ORIGIN = params.get('targetOrigin') || window.DESIGNER_TARGET_ORIGIN || '*';
+      var params = new URLSearchParams(window.location.search);
+      var TARGET_ORIGIN = params.get('targetOrigin') || window.DESIGNER_TARGET_ORIGIN || '*';
 
-    const { createApp, ref } = window.Vue;
+      var createApp = window.Vue.createApp;
+      var ref = window.Vue.ref;
 
-    const app = createApp({
-      setup() {
-        const graphData = ref({});
-        const mode = ref(params.get('mode') === 'dingtalk' ? 'dingtalk' : 'canvas');
-        const viewer = ref(params.get('viewer') === '1');
-        const highLight = ref({});
-
-        function postToHost(message) {
-          const target = window.parent !== window ? window.parent : window.opener;
-          if (target) {
-            target.postMessage(message, TARGET_ORIGIN);
-          }
+      function readJsonParam(name) {
+        var raw = params.get(name);
+        if (!raw) return {};
+        try {
+          var data = JSON.parse(raw);
+          return data && typeof data === 'object' ? data : {};
+        } catch (e) {
+          console.error('[designer] invalid ' + name + ' param', e);
+          return {};
         }
+      }
 
-        // 设计器就绪：通知宿主可以 flow.load
-        function onInit() {
-          postToHost({
-            type: 'flow.ready',
-            mode: mode.value,
-            viewer: viewer.value,
+      var app = createApp({
+        setup: function () {
+          // load / highlight 在挂载前取值，确保首帧即渲染正确图与高亮
+          var graphData = ref(readJsonParam('load'));
+          var highLight = ref(readJsonParam('highlight'));
+          var mode = ref(params.get('mode') === 'dingtalk' ? 'dingtalk' : 'canvas');
+          var viewer = ref(params.get('viewer') === '1');
+
+          var panelVisible = ref(false);
+          var panelNode = ref(null);
+          var panelLf = ref(null);
+          var lastClick = {key: '', ts: 0};
+
+          function postToHost(message) {
+            var target = window.parent !== window ? window.parent : window.opener;
+            if (target) target.postMessage(message, TARGET_ORIGIN);
+          }
+
+          function onPanelOpen(payload) {
+            if (!payload || !payload.data || viewer.value) return;
+            var data = payload.data;
+            var key = String(data.id || '') + ':' + String(data.type || '');
+            var now = Date.now();
+            if (key === lastClick.key && now - lastClick.ts < 80) return;
+            lastClick = {key: key, ts: now};
+            panelNode.value = data;
+            panelLf.value = payload.lf || null;
+            panelVisible.value = true;
+          }
+
+          function onNodeClick(payload) { onPanelOpen(payload); }
+          function onEdgeClick(payload) { onPanelOpen(payload); }
+
+          // 面板确定：更新节点文本与 properties，画布右上角保存按钮照常触发 flow.save
+          function onPanelConfirm(payload) {
+            var lf = panelLf.value;
+            if (!lf || !payload || !payload.id) {
+              panelVisible.value = false;
+              return;
+            }
+            try {
+              var patch = payload.properties || {};
+              if (payload.text && typeof lf.updateText === 'function') {
+                lf.updateText(payload.id, payload.text);
+              }
+              if (Object.keys(patch).length && typeof lf.setProperties === 'function') {
+                lf.setProperties(payload.id, patch);
+              }
+            } catch (e) {
+              console.error('[designer] node panel confirm failed', e);
+            }
+            panelVisible.value = false;
+          }
+
+          function onInit() {
+            postToHost({type: 'flow.ready', mode: mode.value, viewer: viewer.value});
+          }
+
+          function onSave(data) {
+            postToHost({type: 'flow.save', data: data});
+          }
+
+          window.addEventListener('message', function (event) {
+            var msg = event.data;
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'flow.load') {
+              if (msg.mode === 'canvas' || msg.mode === 'dingtalk') mode.value = msg.mode;
+              if (typeof msg.viewer === 'boolean') viewer.value = msg.viewer;
+              if (msg.highLight && typeof msg.highLight === 'object') highLight.value = msg.highLight;
+              graphData.value = msg.data && typeof msg.data === 'object' ? msg.data : {};
+            } else if (msg.type === 'flow.highlight') {
+              highLight.value = msg.data && typeof msg.data === 'object' ? msg.data : {};
+            }
           });
+
+          return {
+            graphData: graphData, mode: mode, viewer: viewer, highLight: highLight,
+            panelVisible: panelVisible, panelNode: panelNode, panelLf: panelLf,
+            onInit: onInit, onSave: onSave,
+            onNodeClick: onNodeClick, onEdgeClick: onEdgeClick, onPanelConfirm: onPanelConfirm
+          };
         }
+      });
 
-        // 控制面板保存按钮 → 回传宿主
-        function onSave(data) {
-          postToHost({ type: 'flow.save', data });
-        }
-
-        window.addEventListener('message', (event) => {
-          const msg = event.data;
-          if (!msg || typeof msg !== 'object') {
-            return;
-          }
-          if (msg.type === 'flow.load') {
-            if (msg.mode === 'canvas' || msg.mode === 'dingtalk') {
-              mode.value = msg.mode;
-            }
-            if (typeof msg.viewer === 'boolean') {
-              viewer.value = msg.viewer;
-            }
-            if (msg.highLight && typeof msg.highLight === 'object') {
-              highLight.value = msg.highLight;
-            }
-            graphData.value = msg.data && typeof msg.data === 'object' ? msg.data : {};
-          } else if (msg.type === 'flow.highlight') {
-            highLight.value = msg.data && typeof msg.data === 'object' ? msg.data : {};
-          }
-        });
-
-        return { graphData, mode, viewer, highLight, onInit, onSave };
-      },
-    });
-
-    // UMD 导出为命名空间对象 { LogicFlow, LogicFlowCore, LogicFlowExtension, default }，
-    // Vue 插件对象（含 install，注册 VisualFlow 组件）在 default 上
-    app.use(window.FlowDesigner.default);
-    app.mount('#app');
+      // UMD 导出为命名空间对象，Vue 插件对象（含 install）在 default 上
+      app.use(window.FlowDesigner.default);
+      if (window.WfFlowNodePanel) app.component('wf-node-panel', window.WfFlowNodePanel);
+      app.mount('#app');
+    })();
   </script>
 </body>
 </html>
