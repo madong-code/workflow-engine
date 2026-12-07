@@ -6,11 +6,9 @@
 >
 > PHP 8.1+ · Composer 包 `madong/workflow` · 命名空间 `madong\workflow` · Apache-2.0
 
-<!--
-  界面预览素材待补充：把 10 秒主流程录屏保存为 docs/assets/preview.gif，
-  然后取消下面一行的注释，即可在标题下方直接展示：
-  <img src="docs/assets/preview.gif" alt="Ingenious v3 流程中心与设计器预览" width="100%">
--->
+<img src="docs/assets/preview.gif" alt="Ingenious v3 流程中心与设计器预览" width="100%">
+
+> 预览：工作台 / 发起申请 / 我的待办（部门经理视角）/ 流程定义 / 流程设计（画布模式）/ 流程监控，完整可跑的流程中心示例见 [demo/](demo/README.md)。
 
 ## ⚡ 30 秒上手
 
@@ -20,9 +18,9 @@
 |------|------|
 | 安装 | `composer require madong/workflow:^3.0`（包已发布到 Packagist，无需配置 VCS） |
 | 运行 | 克隆本仓库、把 `demo/config/.env.example` 复制为 `demo/config/.env` 后执行 `php -S 127.0.0.1:8100 -t . demo/public/index.php` |
-| 结果 | 打开 <http://127.0.0.1:8100/> 发起一条请假流程；引擎自测 `composer install && vendor/bin/phpunit --no-coverage` → `OK (86 tests, 184 assertions)` |
+| 结果 | 打开 <http://127.0.0.1:8100/> 发起一条请假流程；引擎自测 `composer install && vendor/bin/phpunit --no-coverage` 全部通过 |
 
-> 已经在用 madong 极速后台开发框架？其 `workflow` 插件基于本引擎构建，见下方「基于 Ingenious v3 的闭源应用」。
+> 已经在用 madong 极速后台开发框架？其 `workflow` 插件基于本引擎构建，见下方「基于 Ingenious v3 引擎的工作流系统」。
 
 ## 为什么选择 Ingenious v3 工作流引擎
 
@@ -37,38 +35,19 @@
 | 扩展方式 | 自定义节点、拦截器、AOP、事件总线、模块、第三方设计器解析 | 平台插件 / BPMN 扩展 | 视库而定 |
 | 运维成本 | 与业务应用同进程部署 | 独立服务、独立运维 | 与业务应用同进程部署 |
 
-## 从 madong 极速后台开发框架与设计器过来
+## 基于 Ingenious v3 引擎的工作流系统
 
-| 项目 | 与本仓库的关系 |
-|------|----------------|
-| madong 极速后台开发框架 | 主项目（Webman 后台）；闭源工作流插件基于本引擎构建（见下节） |
-| visual-flow 设计器 | 开放源码（Vue 3 + Vite + LogicFlow），钉钉设计器 / 画布双模式，导出 `ingenious:*` JSON；本仓库 demo 采用组件直挂（无 iframe），另保留独立静态页供外部嵌入 |
-| workflow-engine | 引擎核心 `madong/workflow`，任何 PHP 应用均可引用 |
+本仓库提供开源引擎内核；以下系统均基于同一内核构建（闭源产品，不含在本仓库源码中），开箱即用，可直接在线体验：
 
-**仓库地址**
-
-| 项目 | github | gitee镜像 | gitcode镜像 |
-|------|--------|-----------|-------------|
-| madong 极速后台开发框架 | [github.com/madong-code/madong-admin](https://github.com/madong-code/madong-admin) | [gitee.com/motion-code/madong-admin](https://gitee.com/motion-code/madong-admin) | [gitcode.com/motion-code/madong-admin](https://gitcode.com/motion-code/madong-admin) |
-| visual-flow 设计器 | [github.com/madong-code/visual-flow](https://github.com/madong-code/visual-flow) | [gitee.com/motion-code/visual-flow](https://gitee.com/motion-code/visual-flow) | [gitcode.com/motion-code/visual-flow](https://gitcode.com/motion-code/visual-flow) |
-| workflow-engine | [github.com/madong-code/workflow-engine](https://github.com/madong-code/workflow-engine) | [gitee.com/motion-code/workflow-engine](https://gitee.com/motion-code/workflow-engine) | [gitcode.com/motion-code/workflow-engine](https://gitcode.com/motion-code/workflow-engine) |
-
-> 日常安装走 Packagist 即可；网络受限时才需要配置 VCS 仓库，镜像地址可从上方表格选取。
-
-## 基于 Ingenious v3 的闭源应用
-
-本仓库提供开源引擎内核；以下应用基于同一内核构建，属于闭源产品，不包含在本仓库源码中：
-
-| 应用 | 说明 |
-|------|------|
-| madong 极速后台开发框架 `workflow` 插件 | 为 madong 后台框架提供基于 Ingenious v3 的工作流能力 |
-| Webman 官方市场 `wf` 工作流插件 | 开箱即用的工作流插件，并配套**工单示例插件**，便于快速落地审批 / 工单场景 |
-
-> 在线演示 <https://v3.demo-flow.madong.tech/> 展示的就是 Ingenious v3 流程中心。
+| 系统 | 框架 | 说明 | 演示地址 |
+|------|------|------|----------|
+| WF 工作流插件 | Webman | Webman 官方市场插件，开箱即用，并配套**工单示例插件**，便于快速落地审批 / 工单场景 | <https://wf.demo.madong.tech/app/admin> |
+| BA 工作流 | ThinkPHP（BuildAdmin） | 基于 BuildAdmin 管理后台适配的工作流系统，完整模块可在 madong 市场获取 | <https://ba-flow.demo.madong.tech/index.html#/admin> |
+| Workflow 工作流插件 | Webman（Madong） | madong 极速后台开发框架的工作流插件，完整实现 15 个服务接口（MySQL 持久化 + 调度 + 消息推送） | <https://v5.madong.tech/admin> |
 
 ## 🎨 可视化设计器：开放、双模式
 
-设计器源码开放，可独立引入或二次开发；仓库地址见上方「仓库地址」表。
+设计器源码开放（[github.com/madong-code/visual-flow](https://github.com/madong-code/visual-flow) / [gitee.com/motion-code/visual-flow](https://gitee.com/motion-code/visual-flow)），可独立引入或二次开发。
 
 - **钉钉设计器**：钉钉风格树形设计器，适合审批流等线性流程。
 - **画布模式**：基于 LogicFlow 的拖拽式流程画布。
@@ -86,12 +65,12 @@
 - **事件驱动**：EventBus 发布/订阅，流程生命周期事件
 - **模块化**：Module 插拔扩展（依赖拓扑排序）
 - **服务可替换**：通过 `I*Service` 接口对接任意持久化实现
-- **开箱即用**：内存服务 + 真实流程 json 集成测试（86 tests / 184 assertions）
+- **开箱即用**：内存服务 + 真实流程 json 集成测试，无需外部依赖即可跑通全部用例
 - **可运行 Demo**：内置流程中心完整示例（PDO + 原生 SQL + 原生 PHP，零构建链依赖，FPM 直部）
 
 ## 🎯 Demo 示例：看得见的流程中心
 
-**在线演示**：<https://v3.demo-flow.madong.tech/>（无需本地部署）。
+**在线演示**：见文首「⚡ 30 秒上手」，展示的就是 Ingenious v3 流程中心，无需本地部署。
 
 `demo/` 目录提供一个开箱即跑的**流程中心完整示例**：PDO + 原生 SQL 存储层、原生 PHP REST API、组件直挂 visual-flow 设计器（画布/钉钉双模式，无 iframe），页面布局对标 jeeflow 演示（顶栏 + 左侧菜单 + 右侧详情抽屉）。覆盖工作台、发起申请、待办/已办/抄送、流程定义与设计、审批委托、流程监控等完整场景，内置 5 条种子流程（请假 / 差旅报销 / 会签 / 并行分支 / 自定义节点）。
 
@@ -111,7 +90,7 @@ php -S 127.0.0.1:8100 -t . demo/public/index.php
 
 ## 📦 安装
 
-包已发布到 Packagist（当前 `v3.0.3`），在项目中直接通过 Composer 安装：
+包已发布到 Packagist，在项目中直接通过 Composer 安装：
 
 ```bash
 composer require madong/workflow:^3.0
@@ -182,9 +161,9 @@ $engine->completeTask($tasks[0]->getId(), 'user001', ['approved' => true]);
 
 完整的最小可运行示例见 [docs/01-快速开始.md](docs/01-快速开始.md)。
 
-## 🧩 框架接入（Laravel / ThinkPHP / Webman）
+## 🧩 框架接入（Laravel / ThinkPHP / Webman 等，任意 PHP 环境）
 
-引擎不依赖任何 Web 框架，统一接入点只有 `EngineConfig.services`：把 `I*Service` 接口映射到宿主的实现类。同一段代码在三种框架里都适用：
+引擎不依赖任何 Web 框架，统一接入点只有 `EngineConfig.services`：把 `I*Service` 接口映射到宿主的实现类。同一段代码在任何 PHP 框架里都适用：
 
 ```php
 $engine = new \madong\workflow\Engine(new \madong\workflow\config\EngineConfig(
@@ -197,11 +176,20 @@ $engine = new \madong\workflow\Engine(new \madong\workflow\config\EngineConfig(
 
 | 框架 | 推荐落点 | 参考实现 |
 |------|----------|----------|
-| Webman | 在工作流插件的启动/配置中构造 Engine 单例，常驻进程复用 | 闭源的 Webman 官方市场 `wf` 工作流插件 + 工单示例插件（见上文） |
+| Webman | 在工作流插件的启动/配置中构造 Engine 单例，常驻进程复用 | 官方市场 `wf` 工作流插件 + 工单示例插件（见上文工作流系统表） |
 | Laravel | `AppServiceProvider::register()` 中绑定 Engine 单例，控制器注入使用 | [tests/fixture/memory/](tests/fixture/memory/) + [docs/13-实现指南.md](docs/13-实现指南.md) |
-| ThinkPHP | 自定义服务 provider 中绑定 Engine 单例，业务服务注入使用 | 同上 |
+| ThinkPHP | 自定义服务 provider 中绑定 Engine 单例，业务服务注入使用 | BA 工作流（见上文工作流系统表） |
 
-服务实现只需实现接口、决定自己的持久化方式（任意 ORM / SQL / 缓存均可）；若想复用框架容器，可传入 `container: new \madong\workflow\container\ExternalContainerAdapter($frameworkContainer)`。当前可直接运行的一体化示例是本仓库的零框架 Demo；闭源插件见上文，框架专属的最小示例可按表中的落点自行封装。
+**更多框架 / 运行环境**
+
+| 框架 | 推荐落点 |
+|------|----------|
+| Hyperf | DI 容器（`ConfigProvider` 或注解）绑定 Engine 单例，参考 Laravel 行 |
+| Yii / Symfony | 服务容器 / 组件配置绑定 Engine 单例，参考 Laravel 行 |
+| Swoole / RoadRunner / Workerman | 常驻进程内构造 Engine 单例复用，参考 Webman 行 |
+| CLI 脚本 / 队列消费 / 定时任务 | 进程内构造 Engine 实例即可，无需 Web 框架 |
+
+服务实现只需实现接口、决定自己的持久化方式（任意 ORM / SQL / 缓存均可）；若想复用框架容器，可传入 `container: new \madong\workflow\container\ExternalContainerAdapter($frameworkContainer)`。当前可直接运行的一体化示例是本仓库的零框架 Demo；框架专属的最小示例可按表中的落点自行封装，也可参考上表中的商用插件实现。
 
 ## 🧠 核心概念
 
@@ -284,7 +272,7 @@ OK (86 tests, 184 assertions)
 | [docs/14-框架基础.md](docs/14-框架基础.md) | 容器/AOP/事件/模块/表达式 |
 | [demo/README.md](demo/README.md) | 流程中心 Demo、REST API 与设计器嵌入协议 |
 
-> 宿主集成参考：madong 极速后台开发框架的 `workflow` 插件（闭源）基于本引擎实现了 15 个服务接口（MySQL 持久化 + 调度 + 消息推送）；接口清单与实现要点见 [docs/13-实现指南.md](docs/13-实现指南.md)。
+> 宿主集成参考：madong 极速后台开发框架的 `workflow` 插件基于本引擎实现了 15 个服务接口（MySQL 持久化 + 调度 + 消息推送）；接口清单与实现要点见 [docs/13-实现指南.md](docs/13-实现指南.md)，演示地址见「基于 Ingenious v3 引擎的工作流系统」。
 
 ## 🔄 版本与迁移（v1 / v2 → v3）
 

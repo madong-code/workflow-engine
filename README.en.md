@@ -6,23 +6,21 @@
 >
 > PHP 8.1+ · Composer package `madong/workflow` · namespace `madong\workflow` · Apache-2.0
 
-<!--
-  UI preview asset pending: save a 10-second screen capture as docs/assets/preview.gif,
-  then uncomment the line below to display it right under the title:
-  <img src="docs/assets/preview.gif" alt="Ingenious v3 process center and designer preview" width="100%">
--->
+<img src="docs/assets/preview.gif" alt="Ingenious v3 process center and designer preview" width="100%">
+
+> Preview: workspace / start request / my to-dos (department manager view) / process definitions / process design (canvas mode) / process monitoring. For the fully runnable process-center example, see [demo/README.md](demo/README.md).
 
 ## ⚡ Quick Start in 30 Seconds
 
-> **Live demo**: <https://v3.demo-flow.madong.tech/> — Ingenious v3 process center, no local setup required.
+> **Live demo**: <https://v3.demo-flow.madong.tech/> — the Ingenious v3 process center, no local setup required.
 
 | Step | Action |
 |------|--------|
 | Install | `composer require madong/workflow:^3.0` (published on Packagist; no VCS setup needed) |
 | Run | Clone this repo, copy `demo/config/.env.example` to `demo/config/.env`, then run `php -S 127.0.0.1:8100 -t . demo/public/index.php` |
-| Result | Open <http://127.0.0.1:8100/> and start a leave request; engine self-test: `composer install && vendor/bin/phpunit --no-coverage` → `OK (86 tests, 184 assertions)` |
+| Result | Open <http://127.0.0.1:8100/> and start a leave request; engine self-test: `composer install && vendor/bin/phpunit --no-coverage`, all green |
 
-> Already using madong 极速后台开发框架? Its `workflow` plugin is built on this engine — see "Closed-Source Applications Built on Ingenious v3" below.
+> Already using the madong rapid admin framework? Its `workflow` plugin is built on this engine — see "Workflow Systems Built on Ingenious v3" below.
 
 ## Why Ingenious v3 Workflow Engine
 
@@ -37,38 +35,19 @@
 | Extension | Custom nodes, interceptors, AOP, event bus, modules, third-party designer parsers | Platform plugins / BPMN extensions | Varies by library |
 | Operations | Deployed together with the host application | Separate service and operations | Deployed together with the host application |
 
-## Coming from madong 极速后台开发框架 or the Designer
+## Workflow Systems Built on Ingenious v3
 
-| Project | Relationship to this repository |
-|---------|---------------------------------|
-| madong 极速后台开发框架 | Main project (Webman admin backend); its closed-source workflow plugin is built on this engine (see below) |
-| visual-flow designer | Open source (Vue 3 + Vite + LogicFlow), DingTalk-style designer + canvas mode, exports `ingenious:*` JSON; this repo's demo mounts the component directly (no iframe), with a standalone page kept for external embedding |
-| workflow-engine | The engine core `madong/workflow`, usable by any PHP application |
+This repository ships the open-source engine core. The systems below are built on the same core (closed-source products, not included in this repo), ready to use and available as live demos:
 
-**Repository URLs**
-
-| Project | GitHub | Gitee mirror | GitCode mirror |
-|---------|--------|--------------|----------------|
-| madong 极速后台开发框架 | [github.com/madong-code/madong-admin](https://github.com/madong-code/madong-admin) | [gitee.com/motion-code/madong-admin](https://gitee.com/motion-code/madong-admin) | [gitcode.com/motion-code/madong-admin](https://gitcode.com/motion-code/madong-admin) |
-| visual-flow designer | [github.com/madong-code/visual-flow](https://github.com/madong-code/visual-flow) | [gitee.com/motion-code/visual-flow](https://gitee.com/motion-code/visual-flow) | [gitcode.com/motion-code/visual-flow](https://gitcode.com/motion-code/visual-flow) |
-| workflow-engine | [github.com/madong-code/workflow-engine](https://github.com/madong-code/workflow-engine) | [gitee.com/motion-code/workflow-engine](https://gitee.com/motion-code/workflow-engine) | [gitcode.com/motion-code/workflow-engine](https://gitcode.com/motion-code/workflow-engine) |
-
-> Normal installs go through Packagist; configure a VCS repository only when network access is restricted. Mirror URLs are listed in the table above.
-
-## Closed-Source Applications Built on Ingenious v3
-
-This repository contains the open-source engine core. The following applications are built on the same core; they are closed-source products and are not included in this repository:
-
-| Application | Description |
-|-------------|-------------|
-| `workflow` plugin for madong 极速后台开发框架 | Provides Ingenious v3-based workflow capabilities for the madong admin framework |
-| `wf` workflow plugin on the official Webman marketplace | Ready-to-use workflow plugin, bundled with a **ticket example plugin** for approval / ticket scenarios |
-
-> The live demo at <https://v3.demo-flow.madong.tech/> shows the Ingenious v3 process center.
+| System | Framework | Description | Live demo |
+|--------|-----------|-------------|-----------|
+| WF workflow plugin | Webman | Plugin on the official Webman marketplace, ready to use and bundled with a **ticket example plugin** for approval / ticket scenarios | <https://wf.demo.madong.tech/app/admin> |
+| BA workflow | ThinkPHP (BuildAdmin) | A workflow system adapted to the BuildAdmin admin panel; the full module is available on the madong marketplace | <https://ba-flow.demo.madong.tech/index.html#/admin> |
+| Workflow plugin | Webman (Madong) | The workflow plugin of the madong rapid admin framework, implementing all 15 service interfaces (MySQL persistence + scheduling + message push) | <https://v5.madong.tech/admin> |
 
 ## 🎨 Visual Designer: Open Source, Two Modes
 
-The designer source is open for standalone integration and customization; its repository URLs are listed in the "Repository URLs" table above.
+The designer source is open for standalone integration and customization ([github.com/madong-code/visual-flow](https://github.com/madong-code/visual-flow) / [gitee.com/motion-code/visual-flow](https://gitee.com/motion-code/visual-flow)).
 
 - **DingTalk-style designer**: a tree-style designer suited to linear approval flows.
 - **Canvas mode**: a drag-and-drop flow canvas powered by LogicFlow.
@@ -86,12 +65,12 @@ This repo's demo mounts the visual-flow component directly via `wf-designer.js` 
 - **Event-driven**: EventBus pub/sub with process lifecycle events
 - **Modular**: pluggable Module extensions with dependency topological sorting
 - **Replaceable services**: plug in any persistence implementation through `I*Service` interfaces
-- **Ready to run**: in-memory services plus integration tests with real process JSON (86 tests / 184 assertions)
+- **Ready to run**: in-memory services plus integration tests with real process JSON — the whole suite runs with no external dependencies
 - **Runnable demo**: a complete process-center example (PDO + raw SQL + plain PHP, zero build-tool chain, deployable on FPM)
 
 ## 🎯 Demo: A Process Center You Can See
 
-**Live demo**: <https://v3.demo-flow.madong.tech/> (no local deployment needed).
+**Live demo**: see "⚡ Quick Start in 30 Seconds" above — it shows the Ingenious v3 process center, no local deployment needed.
 
 The `demo/` directory provides a ready-to-run **complete process-center example**: PDO + raw SQL storage, plain PHP REST API, and the visual-flow designer mounted directly into the page (canvas / DingTalk modes, no iframe). The layout follows the jeeflow demo (top bar + left menu + right detail drawer). It covers the workspace, starting requests, to-do / done / CC, process definitions and design, approval delegation, and process monitoring, with 5 seed processes (leave request / travel expense / countersign / parallel fork-join / custom node).
 
@@ -112,7 +91,7 @@ Database connection is configured via `demo/config/.env` (template: `.env.exampl
 
 ## 📦 Installation
 
-The package is published on Packagist (currently `v3.0.3`). Install it directly with Composer:
+The package is published on Packagist. Install it directly with Composer:
 
 ```bash
 composer require madong/workflow:^3.0
@@ -183,9 +162,9 @@ $engine->completeTask($tasks[0]->getId(), 'user001', ['approved' => true]);
 
 For a complete minimal runnable example, see [docs/01-快速开始.md](docs/01-快速开始.md) (Chinese).
 
-## 🧩 Framework Integration (Laravel / ThinkPHP / Webman)
+## 🧩 Framework Integration (Laravel / ThinkPHP / Webman and any PHP environment)
 
-The engine does not depend on any web framework. The single integration point is `EngineConfig.services`: map each `I*Service` interface to your host implementation. The same code works in all three frameworks:
+The engine does not depend on any web framework. The single integration point is `EngineConfig.services`: map each `I*Service` interface to your host implementation. The same code works in any PHP framework:
 
 ```php
 $engine = new \madong\workflow\Engine(new \madong\workflow\config\EngineConfig(
@@ -198,11 +177,20 @@ $engine = new \madong\workflow\Engine(new \madong\workflow\config\EngineConfig(
 
 | Framework | Recommended place | Reference |
 |-----------|-------------------|-----------|
-| Webman | Construct an Engine singleton in the workflow plugin's startup / config and reuse it in the resident process | Closed-source `wf` workflow plugin + ticket example plugin on the official Webman marketplace (see above) |
+| Webman | Construct an Engine singleton in the workflow plugin's startup / config and reuse it in the resident process | The official marketplace `wf` plugin + ticket example plugin (see the workflow systems table above) |
 | Laravel | Bind the Engine singleton in `AppServiceProvider::register()` and inject it into controllers | [tests/fixture/memory/](tests/fixture/memory/) + [docs/13-实现指南.md](docs/13-实现指南.md) |
-| ThinkPHP | Bind the Engine singleton in a custom service provider and inject it into business services | Same as above |
+| ThinkPHP | Bind the Engine singleton in a custom service provider and inject it into business services | BA workflow (see the workflow systems table above) |
 
-Service implementations only need to implement the interfaces and choose their own persistence layer (any ORM / SQL / cache will do). To reuse a framework container, pass `container: new \madong\workflow\container\ExternalContainerAdapter($frameworkContainer)`. The directly runnable integrated example in this repo is the framework-free demo; the closed-source plugins are described above, and framework-specific minimal examples can be wrapped using the places listed in the table.
+**More frameworks / runtimes**
+
+| Framework | Recommended place |
+|-----------|-------------------|
+| Hyperf | Bind an Engine singleton in the DI container (`ConfigProvider` or annotations); follow the Laravel row |
+| Yii / Symfony | Bind an Engine singleton via the service container / component config; follow the Laravel row |
+| Swoole / RoadRunner / Workerman | Construct an Engine singleton in the resident process and reuse it; follow the Webman row |
+| CLI scripts / queue consumers / scheduled tasks | Construct an Engine instance in-process; no web framework required |
+
+Service implementations only need to implement the interfaces and choose their own persistence layer (any ORM / SQL / cache will do). To reuse a framework container, pass `container: new \madong\workflow\container\ExternalContainerAdapter($frameworkContainer)`. The directly runnable integrated example in this repo is the framework-free demo; framework-specific minimal examples can be wrapped using the places listed in the table, or modeled after the commercial plugins referenced there.
 
 ## 🧠 Core Concepts
 
@@ -285,7 +273,7 @@ Full index: [docs/README.md](docs/README.md) (Chinese).
 | [docs/14-框架基础.md](docs/14-框架基础.md) | Container / AOP / events / modules / expressions |
 | [demo/README.md](demo/README.md) | Process-center demo, REST API and designer embedding protocol |
 
-> Host integration reference: the closed-source `workflow` plugin for madong 极速后台开发框架 implements all 15 service interfaces on top of this engine (MySQL persistence + scheduling + message push). See [docs/13-实现指南.md](docs/13-实现指南.md) for the interface list and implementation notes.
+> Host integration reference: the `workflow` plugin of the madong rapid admin framework implements all 15 service interfaces on top of this engine (MySQL persistence + scheduling + message push). See [docs/13-实现指南.md](docs/13-实现指南.md) for the interface list and implementation notes; live demo addresses are listed in "Workflow Systems Built on Ingenious v3".
 
 > Note: the detailed documentation under `docs/` is currently available in Chinese only.
 
