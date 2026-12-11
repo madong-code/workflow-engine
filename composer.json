@@ -1,6 +1,6 @@
 {
     "name": "madong/workflow",
-    "version": "v3.0.4",
+    "version": "v3.0.5",
     "description": "Framework-agnostic PHP 8.1+ workflow engine - parse visual designer JSON definitions and drive approval flows in Laravel, ThinkPHP, Webman, Hyperf, Yii or any PHP app",
     "keywords": [
         "ingenious",
