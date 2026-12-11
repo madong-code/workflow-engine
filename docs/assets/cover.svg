@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071126"/>
+      <stop offset="0.52" stop-color="#111C48"/>
+      <stop offset="1" stop-color="#3B1C73"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.74" cy="0.44" r="0.6">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.24"/>
+      <stop offset="0.55" stop-color="#8B5CF6" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="0.55" stop-color="#A78BFA"/>
+      <stop offset="1" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+    <pattern id="dots" width="42" height="42" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.4" fill="#93C5FD" opacity="0.20"/>
+    </pattern>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#67E8F9"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#dots)"/>
+  <rect width="1600" height="900" fill="url(#halo)"/>
+
+  <g opacity="0.28" stroke="url(#accent)" stroke-width="2" fill="none">
+    <path d="M 780 -80 L 1620 700"/>
+    <path d="M 900 -80 L 1740 700"/>
+    <path d="M 1020 -80 L 1720 580"/>
+  </g>
+
+  <!-- 右侧：v3 能力网络，节点直接对应新增能力 -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <circle cx="1180" cy="390" r="290" fill="#0B1233" opacity="0.45"/>
+    <circle cx="1180" cy="390" r="290" fill="none" stroke="url(#accent)" stroke-width="2" opacity="0.55"/>
+    <circle cx="1180" cy="390" r="222" fill="none" stroke="#A78BFA" stroke-width="2" stroke-dasharray="10 14" opacity="0.65"/>
+
+    <g stroke="url(#accent)" stroke-width="5" fill="none" marker-end="url(#arrow)" filter="url(#glow)">
+      <path d="M 1010 268 C 1060 268 1070 330 1104 368"/>
+      <path d="M 1276 370 C 1320 348 1340 310 1384 292"/>
+      <path d="M 1260 438 C 1310 482 1340 530 1376 560"/>
+      <path d="M 1096 448 C 1050 500 1010 530 980 560"/>
+    </g>
+
+    <g fill="url(#glass)" stroke="url(#accent)" stroke-width="2.5">
+      <rect x="900" y="230" width="176" height="76" rx="20"/>
+      <rect x="1368" y="250" width="176" height="76" rx="20"/>
+      <rect x="1360" y="530" width="176" height="76" rx="20"/>
+      <rect x="884" y="530" width="176" height="76" rx="20"/>
+    </g>
+
+    <g font-size="22" fill="#E0E7FF" text-anchor="middle">
+      <text x="988" y="277">双模设计器</text>
+      <text x="1456" y="297">条件路由</text>
+      <text x="1448" y="577">会签 / 并行</text>
+      <text x="972" y="577">子流程</text>
+    </g>
+
+    <g filter="url(#glow)">
+      <rect x="1066" y="318" width="228" height="144" rx="30" fill="url(#glass)" stroke="url(#accent)" stroke-width="3"/>
+      <text x="1180" y="390" font-size="58" font-weight="800" fill="#FFFFFF" text-anchor="middle">v3</text>
+      <text x="1180" y="432" font-size="20" fill="#A5B4FC" text-anchor="middle" letter-spacing="5">FLOW CORE</text>
+    </g>
+  </g>
+
+  <!-- 左侧标题区 -->
+  <g font-family="Microsoft YaHei, PingFang SC, Segoe UI, sans-serif">
+    <rect x="120" y="118" width="560" height="54" rx="27" fill="#FFFFFF" opacity="0.06" stroke="url(#accent)" stroke-width="1.8"/>
+    <text x="400" y="153" font-size="23" fill="#A5F3FC" text-anchor="middle" letter-spacing="4">INGENIOUS ENGINE · v3 · NEW</text>
+
+    <text x="120" y="302" font-size="112" font-weight="800" fill="#FFFFFF">Ingenious <tspan fill="url(#accent)">v3</tspan></text>
+    <text x="120" y="410" font-size="56" font-weight="bold" fill="#C7D2FE">工作流引擎开发文档</text>
+    <rect x="120" y="450" width="420" height="6" rx="3" fill="url(#accent)"/>
+    <text x="120" y="522" font-size="29" fill="#BFDBFE">双模设计器 · 8 种节点 · 会签并行 · 事件驱动</text>
+
+    <g font-size="24" fill="#DDD6FE">
+      <rect x="120" y="570" width="180" height="48" rx="24" fill="#FFFFFF" opacity="0.06" stroke="url(#accent)" stroke-width="1.5"/>
+      <text x="210" y="602" text-anchor="middle">持续演进</text>
+      <rect x="320" y="570" width="180" height="48" rx="24" fill="#FFFFFF" opacity="0.06" stroke="url(#accent)" stroke-width="1.5"/>
+      <text x="410" y="602" text-anchor="middle">PHP ≥ 8.1</text>
+      <rect x="520" y="570" width="180" height="48" rx="24" fill="#FFFFFF" opacity="0.06" stroke="url(#accent)" stroke-width="1.5"/>
+      <text x="610" y="602" text-anchor="middle">多框架适配</text>
+    </g>
+
+    <text x="120" y="672" font-size="22" fill="#93C5FD" opacity="0.9">namespace: madong/workflow</text>
+  </g>
+
+  <!-- 底部：v3 新增能力带，直接把升级点做成主视觉 -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="120" y="724" font-size="20" fill="#A5B4FC" letter-spacing="3">WHAT'S NEW IN v3</text>
+
+    <g fill="url(#glass)" stroke="url(#accent)" stroke-width="1.8">
+      <rect x="120" y="734" width="256" height="96" rx="20"/>
+      <rect x="394" y="734" width="256" height="96" rx="20"/>
+      <rect x="668" y="734" width="256" height="96" rx="20"/>
+      <rect x="942" y="734" width="256" height="96" rx="20"/>
+      <rect x="1216" y="734" width="264" height="96" rx="20"/>
+    </g>
+
+    <g fill="none" stroke="url(#accent)" stroke-width="2.5">
+      <circle cx="156" cy="782" r="20"/>
+      <circle cx="430" cy="782" r="20"/>
+      <circle cx="704" cy="782" r="20"/>
+      <circle cx="978" cy="782" r="20"/>
+      <circle cx="1252" cy="782" r="20"/>
+    </g>
+
+    <g font-size="17" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Segoe UI, sans-serif">
+      <text x="156" y="788">01</text>
+      <text x="430" y="788">02</text>
+      <text x="704" y="788">03</text>
+      <text x="978" y="788">04</text>
+      <text x="1252" y="788">05</text>
+    </g>
+
+    <g font-size="23" font-weight="bold" fill="#F8FAFC">
+      <text x="190" y="775">双模式设计器</text>
+      <text x="464" y="775">8 种节点</text>
+      <text x="738" y="775">会签与并行</text>
+      <text x="1012" y="775">AOP · EventBus</text>
+      <text x="1286" y="775">15 Service 接口</text>
+    </g>
+
+    <g font-size="17" fill="#93C5FD">
+      <text x="190" y="806">钉钉 / 画布双模式</text>
+      <text x="464" y="806">含子流程与自定义节点</text>
+      <text x="738" y="806">多实例任务 / 分支合流</text>
+      <text x="1012" y="806">拦截切面 / 生命周期事件</text>
+      <text x="1286" y="806">框架无关，可替换持久化</text>
+    </g>
+  </g>
+</svg>
