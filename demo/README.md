@@ -1,8 +1,8 @@
 # madong/workflow demo
 
-`madong/workflow` 引擎的可运行示例：**PDO + 原生 SQL** 存储层 + **原生 PHP** REST API + **组件直挂 visual-flow 设计器（无 iframe）**，零构建链依赖（不引入任何 ORM / Web 框架 / 前端构建工具；UI 层本地化引入 Bootstrap 5.3 CSS/JS 作美化基建，主题变量由 common.css 对齐 jeeflow 视觉）。
+`madong/workflow` 引擎的可运行示例：**PDO + 原生 SQL** 存储层 + **原生 PHP** REST API + **组件直挂 visual-flow 设计器（无 iframe）**，零构建链依赖（不引入任何 ORM / Web 框架 / 前端构建工具；UI 层本地化引入 Bootstrap 5.3 CSS/JS 作美化基建，主题变量由 common.css 统一为 Ingenious v3 视觉）。
 
-组织方式对标 `packages/stepcore/demo/`（app/{controller,service,engine,model,views} + public 分层，后端模版一体应用），页面布局与交互对标 [jeeflow 演示](https://jeeflow-demo.mldong.com/)（顶栏 + 左侧菜单 + 单页内容区、右侧抽屉详情、顶部居中 message 提示，用户头像下拉切换）。
+组织方式对标 `packages/stepcore/demo/`（app/{controller,service,engine,model,views} + public 分层，后端模版一体应用），页面布局与交互遵循 Ingenious v3 流程中心设计规范（顶栏 + 左侧菜单 + 单页内容区、右侧抽屉详情、顶部居中 message 提示，用户头像下拉切换）。
 
 ## 功能总览
 
@@ -161,7 +161,7 @@ packages/workflow/
     ├── public/
     │   ├── index.php             # 前端控制器：约定路由 + 静态资源安全 readfile（禁 .php 直出）
     │   ├── assets/
-    │   │   ├── common.css        # 公共样式（jeeflow 视觉 + Bootstrap 变量覆盖：顶栏/菜单/表格/徽标/分页/抽屉Tabs/工作台/message）
+    │   │   ├── common.css        # 公共样式（Ingenious v3 视觉 + Bootstrap 变量覆盖：顶栏/菜单/表格/徽标/分页/抽屉Tabs/工作台/message）
     │   │   ├── app.js            # App 模块：api()/message/badge/fmtTime/用户切换/公共分页 mountPager/栏目注册与按需加载
     │   │   ├── form-templates.js # 发起表单模板共享（launch 发起表单 + 详情抽屉申请信息展示）
     │   │   ├── detail-drawer.js  # 实例详情共享右侧抽屉（Tabs 详情/流程图/审批记录 + 抄送 + viewer 高亮 + 模式切换）

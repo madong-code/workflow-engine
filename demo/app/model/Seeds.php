@@ -2,7 +2,7 @@
 /**
  * workflow demo · 种子数据安装
  *
- * - 演示用户（对齐 jeeflow 风格的多用户切换，name 即 operator）
+ * - 演示用户（对齐 Ingenious v3 风格的多用户切换，name 即 operator）
  * - 5 条演示流程定义（源自引擎 tests/process 的已验证流程 json，处理人改为
  *   demo 角色 assignee，自定义节点 clazz 指向 demo handler）
  */

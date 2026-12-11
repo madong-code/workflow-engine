@@ -8,7 +8,7 @@
 window.App = (function () {
   'use strict';
 
-  // 状态字典（配色与 jeeflow 徽标体系一致：doing 橙 / done 绿 / reject 红 / info 蓝 / gray 灰）
+  // 状态字典（配色采用 Ingenious v3 徽标体系：doing 橙 / done 绿 / reject 红 / info 蓝 / gray 灰）
   const INSTANCE_STATES = {
     0: ['运行中', 'doing'], 1: ['已完成', 'done'], 2: ['已拒绝', 'reject'],
     3: ['已挂起', 'info'], 4: ['已撤回', 'gray'], 5: ['已作废', 'gray'],
@@ -42,7 +42,7 @@ window.App = (function () {
     return json.data;
   }
 
-  /** 顶部居中胶囊 message（jeeflow jf-toast 规格：自动消失、状态色） */
+  /** 顶部居中胶囊 message（Ingenious v3 message 规格：自动消失、状态色） */
   function message(text, type = 'info') {
     let host = document.getElementById('messageHost');
     if (!host) {

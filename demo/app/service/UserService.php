@@ -1,6 +1,6 @@
 <?php
 /**
- * workflow demo · 演示用户服务（jeeflow 风格多用户切换，name 即 operator）
+ * workflow demo · 演示用户服务（Ingenious v3 风格多用户切换，name 即 operator）
  */
 
 declare(strict_types=1);

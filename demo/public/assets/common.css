@@ -1,14 +1,14 @@
 /* ============================================================
  * madong workflow demo · 公共样式（设计语言单一来源）
  *
- * 设计变量：全部以 :root CSS 自定义属性定义（主色延续 jeeflow 蓝 #1677FF，
+ * 设计变量：全部以 :root CSS 自定义属性定义（主色采用 Ingenious v3 蓝 #1677FF，
  * 中性阶 / 阴影 / 圆角 / 字号统一节奏），组件样式一律引用变量。
  * 加载顺序：bootstrap（基础层）→ layui.css（表格组件层）→ common.css（最后覆盖）。
  * Layui 冲突面：仅 li{list-style:none} 与 body{...} 两条全局规则，
  *   body 由本文件显式覆盖；表格观感在文末「Layui 表格主题覆盖」段统一治理。
  * ============================================================ */
 :root {
-  /* ---------- 主色（jeeflow 蓝） ---------- */
+  /* ---------- 主色（Ingenious v3 蓝） ---------- */
   --primary: #1677ff;
   --primary-hover: #4096ff;
   --primary-active: #0958d9;
@@ -63,7 +63,7 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-/* ---------- Bootstrap 5.3 主题对齐（BS 先加载，此段覆盖变量沿用 jeeflow 视觉） ---------- */
+/* ---------- Bootstrap 5.3 主题对齐（BS 先加载，此段覆盖变量统一为 Ingenious v3 视觉） ---------- */
 :root {
   --bs-primary: #1677ff;
   --bs-primary-rgb: 22, 119, 255;
@@ -483,7 +483,7 @@ h3.block-title { margin: 18px 0 10px; font-size: 14px; font-weight: 600; color: 
 
 /* ============================================================
  * Layui 表格主题覆盖（仅表格组件层作用域，.layui- 前缀不污染全局；
- * layui.css 无 CSS 变量体系，此处以选择器覆盖统一为 jeeflow 视觉）
+ * layui.css 无 CSS 变量体系，此处以选择器覆盖统一为 Ingenious v3 视觉）
  * 注意：官方列宽机制基于 th/td 零 padding（内边距由内部 div.layui-table-cell 承载），
  * 不得在 th/td 上加 padding，否则每列宽度整体漂移（+padding+border）导致表格溢出。
  * ============================================================ */

@@ -72,7 +72,7 @@ This repo's demo mounts the visual-flow component directly via `wf-designer.js` 
 
 **Live demo**: see "⚡ Quick Start in 30 Seconds" above — it shows the Ingenious v3 process center, no local deployment needed.
 
-The `demo/` directory provides a ready-to-run **complete process-center example**: PDO + raw SQL storage, plain PHP REST API, and the visual-flow designer mounted directly into the page (canvas / DingTalk modes, no iframe). The layout follows the jeeflow demo (top bar + left menu + right detail drawer). It covers the workspace, starting requests, to-do / done / CC, process definitions and design, approval delegation, and process monitoring, with 5 seed processes (leave request / travel expense / countersign / parallel fork-join / custom node).
+The `demo/` directory provides a ready-to-run **complete process-center example**: PDO + raw SQL storage, plain PHP REST API, and the visual-flow designer mounted directly into the page (canvas / DingTalk modes, no iframe). The layout follows the Ingenious v3 process center design (top bar + left menu + right detail drawer). It covers the workspace, starting requests, to-do / done / CC, process definitions and design, approval delegation, and process monitoring, with 5 seed processes (leave request / travel expense / countersign / parallel fork-join / custom node).
 
 **How to run** (request-scoped execution, no long-running process required):
 

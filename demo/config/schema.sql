@@ -17,7 +17,7 @@
 CREATE DATABASE IF NOT EXISTS `madong_demo` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `madong_demo`;
 
--- 演示用户（operator 即身份标识，jeeflow 风格多用户切换）
+-- 演示用户（operator 即身份标识，Ingenious v3 风格多用户切换）
 CREATE TABLE IF NOT EXISTS `wf_demo_user` (
     `id` BIGINT UNSIGNED PRIMARY KEY,
     `name` VARCHAR(64) NOT NULL COMMENT '用户标识（operator）',
